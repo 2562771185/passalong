@@ -94,10 +94,27 @@ export class Table {
       }),
     );
   }
+  // Aim only once the table is drawn and nothing is moving; a slow machine may still be animating.
+  async settled() {
+    let last = "";
+    await expect
+      .poll(
+        async () => {
+          const pieces = await this.pieces();
+          const now = JSON.stringify(pieces.map(({ x, y }) => [x, y]));
+          const still = pieces.length > 0 && now === last;
+          last = now;
+          return still;
+        },
+        { intervals: [60], timeout: 10000 },
+      )
+      .toBe(true);
+    return this.pieces();
+  }
   async next() {
     const { width, height } = this.page.viewportSize() ?? { width: 0, height: 0 };
     const saved = await this.puzzle();
-    const pieces = await this.pieces();
+    const pieces = await this.settled();
     const piece = pieces.find(
       (p) =>
         !saved.pieces[p.id].seated &&
@@ -139,11 +156,15 @@ export class Table {
     await this.cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
   }
   async tapPiece(p: Point, button: "left" | "right" = "left") {
+    // Send both halves without waiting in between, so a slow machine still makes a quick tap.
     if (this.cdp) {
-      await this.touches("touchStart", [{ x: p.x, y: p.y, id: 1 }]);
-      await this.touches("touchEnd", []);
+      await Promise.all([
+        this.touches("touchStart", [{ x: p.x, y: p.y, id: 1 }]),
+        this.touches("touchEnd", []),
+      ]);
     } else {
-      await this.page.mouse.click(p.x, p.y, { button });
+      await this.page.mouse.move(p.x, p.y);
+      await Promise.all([this.page.mouse.down({ button }), this.page.mouse.up({ button })]);
     }
   }
   async drag(p: VisiblePiece, to = p.home) {

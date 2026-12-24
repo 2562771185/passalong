@@ -5,7 +5,7 @@ import { output, Table, test, type VisiblePiece } from "./table";
 async function bringIntoView(table: Table, id: number): Promise<VisiblePiece> {
   const { width, height } = table.page.viewportSize() ?? { width: 0, height: 0 };
   for (let step = 0; step < 8; step++) {
-    const piece = (await table.pieces())[id];
+    const piece = (await table.settled())[id];
     const margin = 34;
     const visible =
       piece.x > margin && piece.x < width - margin && piece.y > margin && piece.y < height - margin;
@@ -236,6 +236,30 @@ test("spin switch defaults off per puzzle, localizes copy, and dismisses the hin
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("passalong.prefs") ?? "{}").spinSeen),
   ).toBe(true);
+});
+
+test("spin counts a quick tap even when the page is too busy to handle it in time", async ({
+  page,
+  table,
+}) => {
+  await table.upload();
+  await table.click("confirm.turn");
+  await table.start();
+  const piece = await bringIntoView(table, (await table.next()).id);
+  await page.evaluate(() =>
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        const end = performance.now() + 400;
+        while (performance.now() < end);
+      },
+      { once: true },
+    ),
+  );
+  await table.tapPiece(piece);
+  await expect
+    .poll(async () => (await table.pieces())[piece.id].rot, { timeout: 3000 })
+    .toBe((piece.rot + 90) % 360);
 });
 
 test("spin gestures turn on rail, table, and in hand, save immediately, and ignore rail scroll or seated pieces", async ({

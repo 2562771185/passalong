@@ -111,7 +111,7 @@ export class Input {
     }
     return closest;
   }
-  private grab(tile: Tile, point: Pointer, now: number, id: number) {
+  private grab(tile: Tile, point: Pointer, now: number, id: number, pressed: number) {
     const { scene } = this,
       { layout } = scene;
     const pose = tile.pose(now),
@@ -124,6 +124,7 @@ export class Input {
       origin: point,
       anchor: { x: tile.hx + offset.x, y: tile.hy + offset.y },
       start: now,
+      pressed,
       scale: pose.s / (layout.camera.s * layout.spring.value.k),
       angle: pose.r - layout.spring.value.r - tile.state.q * quarter,
       fromRail: tile.railed,
@@ -131,7 +132,7 @@ export class Input {
       turned: false,
       rise: 0,
       speed: 0,
-      trail: [{ ...point, time: now }],
+      trail: [{ ...point, time: pressed }],
     };
     this.gesture = { kind: "drag", id };
     for (const i of ids) scene.tiles[i].tween = undefined;
@@ -143,16 +144,16 @@ export class Input {
     this.sound.play("pick", 0.5, ids.length);
     this.hooks.wake();
   }
-  private drag(point: Pointer, now: number) {
+  private drag(point: Pointer, time: number) {
     const { drag, feel } = this.scene;
     if (!drag) return;
     drag.ptr = point;
     const travel = Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y);
     drag.far = Math.max(drag.far, travel);
     const trail = drag.trail;
-    trail.push({ ...point, time: now });
-    while (trail.length > 2 && now - trail[0].time > 70) trail.shift();
-    const dt = now - trail[0].time;
+    trail.push({ ...point, time });
+    while (trail.length > 2 && time - trail[0].time > 70) trail.shift();
+    const dt = time - trail[0].time;
     drag.speed = dt > 0 ? Math.hypot(point.x - trail[0].x, point.y - trail[0].y) / dt : 0;
     if (point.touch && feel.touchRise) {
       drag.rise = Math.max(drag.rise, Math.min(feel.touchRise, Math.max(0, travel - 4) * 0.7));
@@ -232,7 +233,7 @@ export class Input {
     }
     this.hooks.wake();
   }
-  private drop(cancel: boolean) {
+  private drop(cancel: boolean, time = performance.now()) {
     const { scene } = this,
       { drag, layout, tiles, feel } = scene;
     if (!drag) return;
@@ -245,14 +246,14 @@ export class Input {
       !drag.fromRail &&
       !drag.turned &&
       drag.far < FEEL.tapPx &&
-      now - drag.start < FEEL.tapMs
+      time - drag.pressed < FEEL.tapMs
     ) {
       this.turnPiece(lead, now, drag.ptr.touch);
       return;
     }
     const from = tiles.map((p) => p.pose(now));
     const speed =
-      now - drag.trail[drag.trail.length - 1].time > 80 ? 0.15 : clamp(drag.speed / 1.5, 0.15, 1);
+      time - drag.trail[drag.trail.length - 1].time > 80 ? 0.15 : clamp(drag.speed / 1.5, 0.15, 1);
     scene.drag = undefined;
     if (layout.railOn && mass === 1 && ((cancel && drag.fromRail) || layout.inRail(drag.ptr))) {
       lead.state.onRail = true;
@@ -333,6 +334,8 @@ export class Input {
       return;
     this.turnHeld(performance.now());
   }
+  // Gestures are timed by when the finger moved (e.timeStamp), not by when a busy page got around to
+  // the event. Animations start from performance.now().
   private down(e: PointerEvent) {
     if (e.button || !this.enabled) return;
     const { layout, cut } = this.scene;
@@ -345,13 +348,13 @@ export class Input {
       this.points.size > 1 &&
       this.spinning &&
       this.scene.drag &&
-      (this.scene.drag.far > FEEL.twoPx || now - this.scene.drag.start > FEEL.twoMs)
+      (this.scene.drag.far > FEEL.twoPx || e.timeStamp - this.scene.drag.pressed > FEEL.twoMs)
     ) {
       this.turnHeld(now);
       return;
     }
     if (this.points.size === 2 && layout.phase === "play") {
-      this.drop(true);
+      this.drop(true, e.timeStamp);
       this.gesture = this.pinch();
       return;
     }
@@ -376,12 +379,12 @@ export class Input {
         scroll: layout.railScroll,
         moving: false,
         last: layout.side ? point.y : point.x,
-        time: now,
-        start: now,
+        time: e.timeStamp,
+        start: e.timeStamp,
         far: rolling ? Infinity : 0,
         velocity: 0,
       };
-    } else if (hit) this.grab(hit, point, now, e.pointerId);
+    } else if (hit) this.grab(hit, point, now, e.pointerId, e.timeStamp);
     else this.gesture = { kind: "pan", point, center: { ...layout.camera } };
   }
   private move(e: PointerEvent) {
@@ -410,7 +413,7 @@ export class Input {
       layout.camera.y -= (next.point.y - g.point.y) / layout.camera.s;
       this.hooks.zoom(next.point, next.distance / g.distance);
       this.gesture = next;
-    } else if (g.kind === "drag" && g.id === e.pointerId) this.drag(point, now);
+    } else if (g.kind === "drag" && g.id === e.pointerId) this.drag(point, e.timeStamp);
     else if (g.kind === "pan") {
       layout.camera.x = g.center.x - (point.x - g.point.x) / layout.camera.s;
       layout.camera.y = g.center.y - (point.y - g.point.y) / layout.camera.s;
@@ -426,8 +429,8 @@ export class Input {
           ((out > FEEL.slop && out > Math.abs(along) * 0.7) ||
             (!point.touch && Math.hypot(along, out) > FEEL.slop && out > Math.abs(along) * 0.3))
         ) {
-          this.grab(g.hit, g.point, now, e.pointerId);
-          this.drag(point, now);
+          this.grab(g.hit, g.point, now, e.pointerId, e.timeStamp);
+          this.drag(point, e.timeStamp);
           return;
         }
         if (Math.abs(along) <= FEEL.slop) return;
@@ -439,9 +442,13 @@ export class Input {
       const max = layout.railMax,
         s = g.scroll - (axis - (layout.side ? g.point.y : g.point.x));
       layout.railScroll = s < 0 ? rubber(s) : s > max ? max + rubber(s - max) : s;
-      g.velocity = lerp(g.velocity, (-(axis - g.last) / Math.max(1, now - g.time)) * 1000, 0.5);
+      g.velocity = lerp(
+        g.velocity,
+        (-(axis - g.last) / Math.max(1, e.timeStamp - g.time)) * 1000,
+        0.5,
+      );
       g.last = axis;
-      g.time = now;
+      g.time = e.timeStamp;
       this.hooks.wake();
     }
   }
@@ -452,7 +459,7 @@ export class Input {
       { layout } = this.scene;
     if (!g || (g.kind === "drag" && g.id !== e.pointerId)) return;
     const now = performance.now();
-    if (g.kind === "drag") this.drop(cancel);
+    if (g.kind === "drag") this.drop(cancel, e.timeStamp);
     else if (g.kind === "tap" && !cancel) this.hooks.resume();
     else if (
       g.kind === "rail" &&
@@ -461,13 +468,13 @@ export class Input {
       this.spinning &&
       g.hit &&
       g.far < FEEL.tapPx &&
-      now - g.start < FEEL.tapMs
+      e.timeStamp - g.start < FEEL.tapMs
     ) {
       this.turnPiece(g.hit, now, e.pointerType === "touch");
     } else if (g.kind === "rail" && g.moving) {
       const from = layout.railScroll,
         to = clamp(from, 0, layout.railMax);
-      layout.railVelocity = now - g.time > 80 || from !== to ? 0 : g.velocity;
+      layout.railVelocity = e.timeStamp - g.time > 80 || from !== to ? 0 : g.velocity;
       if (from !== to) this.bounce = { start: now, from, to };
     }
     this.gesture = undefined;
