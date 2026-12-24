@@ -27,8 +27,7 @@ jobs:
       - run: bash ci/check.sh
 
   e2e:
-    # WebKit on macOS is the closest match to Safari.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -38,7 +37,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install chromium webkit
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm e2e
       - uses: actions/upload-artifact@v7
         if: failure()
