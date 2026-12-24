@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="/piece-192.png">
+<link rel="apple-touch-icon" href="/piece-192.png">
+<title>Passalong</title>
+</head>
+<body>
+<main id="host">
+  <div id="stage">
+    <div id="light">
+      <i style="left:16%;top:-4%;width:15%;height:44%"></i>
+      <i style="left:33%;top:-4%;width:15%;height:44%"></i>
+      <i style="left:-6%;top:44%;width:15%;height:52%"></i>
+      <i style="left:11%;top:44%;width:15%;height:52%"></i>
+    </div>
+    <div id="felt"></div><div id="vig"></div>
+    <canvas id="cv" data-testid="table.canvas" aria-label="Table"></canvas>
+    <div id="mirror" aria-hidden="true"></div><div id="ui"></div><div id="drop"></div>
+  </div>
+</main>
+<input id="file" type="file" accept="image/*" hidden data-testid="home.file">
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

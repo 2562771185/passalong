@@ -1,0 +1,6 @@
+{
+  "files": { "includes": ["src/**", "e2e/**", "scripts/**", "*.ts", "*.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "linter": { "rules": { "preset": "recommended" } },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+}

@@ -1,0 +1,115 @@
+/* phone: words and controls sit at the near edge of the table */
+.phone .col {
+  left: 20px;
+  right: 20px;
+  bottom: 22px;
+  gap: 14px;
+}
+.phone h1 {
+  font-size: 33px;
+}
+.phone .sub {
+  font-size: 16px;
+}
+.phone .home h1 {
+  font-size: 41px;
+}
+.phone .pair {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.phone .pair .btn {
+  flex: 1;
+}
+.phone .act {
+  min-height: 46px;
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 156px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.phone .zoom {
+  display: none;
+}
+.phone .only-d {
+  display: none;
+}
+.phone .rec h1 {
+  font-size: 26px;
+}
+/* small upright phone */
+.tight .col {
+  bottom: 12px;
+  gap: 9px;
+}
+.phone.tight h1 {
+  font-size: 25px;
+}
+.tight .home h1 {
+  font-size: 29px;
+}
+.tight .sub {
+  font-size: 14.5px;
+}
+.phone.tight .btn {
+  height: 48px;
+  font-size: 16px;
+}
+.tight .top {
+  padding: 4px 14px;
+}
+.tight .tool {
+  height: 44px;
+}
+.tight .act {
+  bottom: 92px;
+  left: 14px;
+  right: 14px;
+}
+.tight .seg button {
+  height: 44px;
+}
+.tight .smp img {
+  height: 44px;
+}
+.phone.tight .rec h1 {
+  font-size: 21px;
+}
+.tight .puz .pic {
+  height: 56px;
+}
+.tight .puz img {
+  max-height: 56px;
+  max-width: 84px;
+}
+.tight .shelf .sub {
+  margin-bottom: 4px;
+}
+.phone .home:not(.back) .btn,
+.phone .wide {
+  width: 100%;
+}
+.phone.zoomed .act {
+  gap: 6px;
+  left: 9px;
+  right: 9px;
+}
+.phone.zoomed .act .left {
+  font-size: 15px;
+}
+.phone.zoomed .act .tool {
+  padding: 0 11px;
+  flex: none;
+}
+.phone.tight.zoomed .top .tool {
+  padding: 0 11px;
+}
+.tight .sw {
+  font-size: 15px;
+}

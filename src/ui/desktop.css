@@ -1,0 +1,84 @@
+/* desktop: the table is full-bleed, words sit on the right-hand side */
+.desktop .top {
+  padding: 16px 24px;
+}
+.desktop .mark {
+  font-size: 21px;
+}
+.desktop .col {
+  right: 7%;
+  width: 340px;
+  top: 50%;
+  transform: translateY(-50%);
+  gap: 22px;
+}
+.desktop h1 {
+  font-size: 46px;
+}
+.desktop .sub {
+  font-size: 18px;
+}
+.desktop .home {
+  left: 6.5%;
+  right: auto;
+  width: min(480px, 36%);
+  gap: 26px;
+}
+.desktop .home h1 {
+  font-size: clamp(44px, 4vw, 64px);
+}
+.desktop .home .sub {
+  font-size: 20px;
+  max-width: 400px;
+}
+.desktop .pair {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.desktop .smp img {
+  height: 78px;
+}
+.desktop .smp:hover {
+  transform: rotate(0) translateY(-4px);
+}
+.desktop .act {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.desktop .zoom {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 6px;
+}
+.desktop .strip {
+  left: 50%;
+  right: auto;
+  width: 560px;
+  transform: translateX(-50%);
+  top: 16px;
+}
+
+.desktop .shelfrow {
+  flex-wrap: wrap;
+  overflow: auto;
+  max-height: min(260px, 30vh);
+  margin: 0;
+  padding: 4px 4px 6px 0;
+  touch-action: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff6 transparent;
+}
+.desktop .puz:hover {
+  transform: translateY(-3px);
+}
+.desktop:lang(zh) .col:not(.home) h1 {
+  font-size: 34px;
+}

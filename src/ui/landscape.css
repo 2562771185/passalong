@@ -1,0 +1,110 @@
+/* phone on its side: words right, tray left; while playing, controls left and rail right */
+.short .col {
+  right: 22px;
+  width: min(340px, 42%);
+  top: 50%;
+  transform: translateY(-50%);
+  gap: 11px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  padding: 6px;
+}
+.short .col::-webkit-scrollbar {
+  display: none;
+}
+.short .home {
+  right: auto;
+  left: 20px;
+  width: 44%;
+}
+.short h1 {
+  font-size: 27px;
+}
+.short .home h1 {
+  font-size: 31px;
+}
+.short .sub {
+  font-size: 14.5px;
+}
+.short .btn {
+  height: 48px;
+  font-size: 16px;
+  padding: 0 20px;
+}
+.short .wide {
+  width: 100%;
+}
+.short .pair {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.short .pair .btn {
+  flex: none;
+}
+.short .top {
+  padding: 6px 16px;
+}
+.short .only-d,
+.short .zoom {
+  display: none;
+}
+.short .puz .pic {
+  height: 56px;
+}
+.short .puz img {
+  max-height: 56px;
+  max-width: 84px;
+}
+.short .shelfrow {
+  margin: 0;
+  padding: 2px 0 4px;
+}
+.short .home .smp img {
+  height: 44px;
+}
+.short .seg button {
+  height: 44px;
+}
+.short[data-screen="play"] .top {
+  right: auto;
+  width: 150px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 0 0 14px;
+}
+.short[data-screen="play"] .top .sp {
+  display: none;
+}
+.short[data-screen="play"] .mark {
+  text-align: left;
+}
+.short[data-screen="play"] .tool {
+  height: 44px;
+  font-size: 14px;
+}
+.short .act {
+  position: absolute;
+  left: 14px;
+  width: 136px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.short .act .left {
+  font-size: 15px;
+}
+.short.zoomed .act .left {
+  padding: 6px 10px;
+}
+.short.zoomed[data-screen="play"] .mark {
+  margin-left: 0;
+}
+.short .sw {
+  font-size: 15px;
+}
