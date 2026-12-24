@@ -23,7 +23,7 @@ In the dev build, `passalongTest.jump("confirm")` in the browser console opens a
 ## Before opening a pull request
 
 1. Run `bash ci/check.sh`. `pnpm exec biome check --write .` fixes most formatting problems.
-2. If you changed anything people touch or see, run `pnpm e2e`. It takes about five minutes.
+2. If you changed anything people touch or see, run `pnpm e2e`. It takes about six minutes. CI has no GPU and skips WebKit and the rotation tests, so your local run is the only one that covers them.
 3. Add a test that fails without your change.
 4. Put new text in both languages in `src/i18n.ts`.
 5. Give new controls a `data-testid` and a touch target of at least 44 px.

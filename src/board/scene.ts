@@ -26,6 +26,7 @@ export type Drag = {
   origin: Pointer;
   anchor: Point;
   start: number;
+  pressed: number;
   scale: number;
   angle: number;
   fromRail: boolean;
